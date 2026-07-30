@@ -309,3 +309,120 @@ kbd {
   align-items: center;
   gap: 4px;
 }
+
+/* ---- Name entry ---- */
+.name-entry {
+  display: flex;
+  gap: 6px;
+}
+
+.name-entry.hidden {
+  display: none;
+}
+
+#player-name {
+  width: 130px;
+  background: var(--bg-board);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 6px 8px;
+  color: var(--text-color);
+  font-size: 13px;
+}
+
+#save-score-btn {
+  background: var(--accent);
+  color: var(--restart-text);
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#save-score-btn:hover {
+  background: var(--accent-hover);
+}
+
+/* ---- Records ---- */
+.records {
+  width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.records.hidden {
+  display: none;
+}
+
+.records-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.reset-btn {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--controls-text);
+  transition: background 0.15s;
+}
+
+.reset-btn:hover {
+  background: var(--border-color);
+}
+
+#records-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 12px;
+}
+
+#records-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  color: var(--text-color);
+}
+
+#records-list li .rank {
+  color: var(--label-color);
+  min-width: 14px;
+}
+
+#records-list li .rname {
+  flex: 1;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#records-list li.highlight {
+  background: rgba(122, 162, 247, 0.2);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+#records-list .empty {
+  color: var(--controls-text);
+  font-style: italic;
+  justify-content: center;
+}
+
+.records-stats {
+  font-size: 11px;
+  color: var(--controls-text);
+  text-align: center;
+}

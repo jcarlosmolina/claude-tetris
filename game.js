@@ -36,6 +36,21 @@ const PIECES = [
 
 const LINE_SCORES = [0, 100, 300, 500, 800];
 
+const SKIN_PALETTES = {
+  retro: COLORS,
+  neon: [
+    null,
+    '#00fff9', '#faff00', '#ff00ea', '#00ff85', '#ff0044',
+    '#00aaff', '#ff8800', '#c0c0c0', '#ffffff', '#ff5fd0', '#7c4dff',
+  ],
+  pastel: [
+    null,
+    '#a8dadc', '#ffe5b4', '#d5b8e0', '#b8e0c8', '#f4b8c1',
+    '#b8cbe0', '#f7cba4', '#d9d9d9', '#fff2c2', '#f6b8d9', '#c3b8e0',
+  ],
+  pixel: COLORS,
+};
+
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
 const nextCanvas = document.getElementById('next-canvas');
@@ -63,18 +78,26 @@ const recordsSection = document.getElementById('records');
 const recordsListEl = document.getElementById('records-list');
 const recordsStatsEl = document.getElementById('records-stats');
 const resetRecordsBtn = document.getElementById('reset-records-btn');
+const skinSelect = document.getElementById('skin-select');
 
 const MAX_START_LEVEL = 15;
 const RECORDS_KEY = 'tetris-high-scores';
 const STATS_KEY = 'tetris-stats';
 
-let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId, pendingReward, startLevel, comboCount, maxCombo;
+let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId, pendingReward, startLevel, comboCount, maxCombo, skin;
 
 function applyTheme(light) {
   document.body.classList.toggle('light', light);
   themeToggleBtn.textContent = light ? '☀️' : '🌙';
   themeToggleBtn.setAttribute('aria-pressed', String(light));
   themeToggleBtn.title = light ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro';
+}
+
+function applySkin(name) {
+  skin = SKIN_PALETTES[name] ? name : 'retro';
+  document.body.classList.remove('skin-retro', 'skin-neon', 'skin-pastel', 'skin-pixel');
+  document.body.classList.add(`skin-${skin}`);
+  if (skinSelect) skinSelect.value = skin;
 }
 
 function createBoard() {
@@ -206,15 +229,67 @@ function updateHUD() {
   levelEl.textContent = level;
 }
 
+function roundedRectPath(context, x, y, w, h, r) {
+  context.beginPath();
+  context.moveTo(x + r, y);
+  context.arcTo(x + w, y, x + w, y + h, r);
+  context.arcTo(x + w, y + h, x, y + h, r);
+  context.arcTo(x, y + h, x, y, r);
+  context.arcTo(x, y, x + w, y, r);
+  context.closePath();
+}
+
+function drawPixelTexture(context, px, py, size, color) {
+  const cell = Math.max(3, Math.floor(size / 6));
+  context.fillStyle = 'rgba(0,0,0,0.18)';
+  for (let yy = 0; yy < size - 2; yy += cell * 2) {
+    for (let xx = 0; xx < size - 2; xx += cell * 2) {
+      context.fillRect(px + 1 + xx, py + 1 + yy, cell, cell);
+    }
+  }
+  context.strokeStyle = 'rgba(255,255,255,0.3)';
+  context.lineWidth = 1;
+  context.strokeRect(px + 1.5, py + 1.5, size - 3, size - 3);
+}
+
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
+  const palette = SKIN_PALETTES[skin] || COLORS;
+  const color = palette[colorIndex] || COLORS[colorIndex];
+  const px = x * size;
+  const py = y * size;
   context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = 'rgba(255,255,255,0.12)';
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+
+  if (skin === 'neon') {
+    context.save();
+    context.shadowColor = color;
+    context.shadowBlur = 14;
+    context.fillStyle = color;
+    context.fillRect(px + 2, py + 2, size - 4, size - 4);
+    context.shadowBlur = 0;
+    context.strokeStyle = color;
+    context.lineWidth = 1.5;
+    context.strokeRect(px + 2.5, py + 2.5, size - 5, size - 5);
+    context.restore();
+  } else if (skin === 'pastel') {
+    const r = Math.min(6, size / 5);
+    context.fillStyle = color;
+    roundedRectPath(context, px + 1.5, py + 1.5, size - 3, size - 3, r);
+    context.fill();
+    context.fillStyle = 'rgba(255,255,255,0.4)';
+    roundedRectPath(context, px + 1.5, py + 1.5, size - 3, (size - 3) / 3, r);
+    context.fill();
+  } else if (skin === 'pixel') {
+    context.fillStyle = color;
+    context.fillRect(px + 1, py + 1, size - 2, size - 2);
+    drawPixelTexture(context, px, py, size, color);
+  } else {
+    context.fillStyle = color;
+    context.fillRect(px + 1, py + 1, size - 2, size - 2);
+    context.fillStyle = 'rgba(255,255,255,0.12)';
+    context.fillRect(px + 1, py + 1, size - 2, 4);
+  }
+
   context.globalAlpha = 1;
 }
 
@@ -508,6 +583,15 @@ startLevelSelect.addEventListener('change', () => {
   localStorage.setItem('startLevel', String(startLevel));
 });
 
+skinSelect.addEventListener('change', () => {
+  applySkin(skinSelect.value);
+  localStorage.setItem('skin', skin);
+  if (started) {
+    draw();
+    drawNext();
+  }
+});
+
 function showStartScreen() {
   overlayTitle.textContent = 'TETRIS';
   overlayScore.textContent = '';
@@ -519,6 +603,7 @@ function showStartScreen() {
 }
 
 applyTheme(localStorage.getItem('theme') === 'light');
+applySkin(localStorage.getItem('skin') || 'retro');
 
 startLevel = Math.max(1, Math.min(MAX_START_LEVEL, Number(localStorage.getItem('startLevel')) || 1));
 populateStartLevelSelect();

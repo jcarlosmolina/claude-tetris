@@ -141,6 +141,49 @@ body {
   border-radius: 4px;
 }
 
+.skin-select {
+  background: var(--bg-board);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.skin-select:focus {
+  outline: 1px solid var(--accent);
+}
+
+/* ---- Skins ---- */
+body.skin-neon {
+  --bg-body: #000000;
+  --bg-board: #050508;
+  --border-color: #00fff9;
+  --grid-line: #082a2c;
+  --accent: #00fff9;
+  --accent-hover: #6bfffb;
+}
+
+body.skin-pastel {
+  --bg-body: #fdf6f4;
+  --bg-board: #fffaf8;
+  --border-color: #f3c6d3;
+  --grid-line: #f6e2e8;
+  --accent: #f28fb1;
+  --accent-hover: #f5a8c4;
+  --text-color: #6b4a55;
+  --label-color: #b98a9a;
+}
+
+body.skin-pixel {
+  --bg-body: #14141c;
+  --bg-board: #1c1c26;
+  --border-color: #444460;
+  --grid-line: #26263a;
+}
+
 /* ---- Controles ---- */
 .controls ul {
   list-style: none;
